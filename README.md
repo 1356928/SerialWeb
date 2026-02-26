@@ -156,11 +156,3 @@ SerialWeb/
 │   └── server.cert   # 证书文件
 └── README.md         # 项目说明文档
 ```
-
-## 许可证
-
-MIT License
-
-## 贡献
-
-欢迎提交Issue和Pull Request，帮助改进这个项目！
