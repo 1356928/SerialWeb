@@ -18,7 +18,7 @@
 ### 1. 克隆项目
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/1356928/SerialWeb.git
 cd SerialWeb
 ```
 
