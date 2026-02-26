@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网页版串口调试助手</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3b82f6',
+            secondary: '#64748b',
+            success: '#10b981',
+            danger: '#ef4444',
+            dark: '#1e293b',
+          },
+          fontFamily: {
+            mono: ['Consolas', 'Monaco', 'monospace'],
+          },
+        },
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-center text-dark mb-8">网页版串口调试助手</h1>
+
+    <div class="flex flex-row gap-6 min-w-[800px]">
+      <!-- 侧边配置区域 -->
+      <div class="w-1/4 bg-white rounded-lg shadow-lg p-6 min-w-[240px]">
+        <h2 class="text-lg font-semibold text-dark mb-4">串口配置</h2>
+        
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-1">串口</label>
+          <select id="portSelect" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+            <option value="">请选择串口</option>
+          </select>
+        </div>
+        
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-1">波特率</label>
+          <select id="baudRate" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+            <option value="9600">9600</option>
+            <option value="19200">19200</option>
+            <option value="38400">38400</option>
+            <option value="57600">57600</option>
+            <option value="115200" selected>115200</option>
+            <option value="1500000">150w</option>
+            <option value="custom">自定义</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <input type="number" id="customBaudRate" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="自定义波特率" disabled>
+        </div>
+        
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-1">数据位</label>
+          <select id="dataBits" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+            <option value="8" selected>8</option>
+            <option value="7">7</option>
+            <option value="6">6</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+        
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-1">停止位</label>
+          <select id="stopBits" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+          </select>
+        </div>
+        
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-1">校验位</label>
+          <select id="parity" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+            <option value="none" selected>无</option>
+            <option value="even">偶校验</option>
+            <option value="odd">奇校验</option>
+          </select>
+        </div>
+        
+        <div class="mb-6">
+          <h3 class="text-sm font-medium text-gray-700 mb-2">显示选项</h3>
+          <div class="flex items-center mb-2">
+            <input type="checkbox" id="showTimestamp" class="mr-2" checked>
+            <label for="showTimestamp" class="text-sm text-gray-600">显示时间戳</label>
+          </div>
+          <div class="flex items-center">
+            <input type="checkbox" id="hexDisplay" class="mr-2">
+            <label for="hexDisplay" class="text-sm text-gray-600">16进制显示</label>
+          </div>
+        </div>
+        
+        <div class="mb-6">
+          <h3 class="text-sm font-medium text-gray-700 mb-2">发送选项</h3>
+          <div class="flex items-center">
+            <input type="checkbox" id="hexSend" class="mr-2">
+            <label for="hexSend" class="text-sm text-gray-600">16进制发送</label>
+          </div>
+        </div>
+        
+        <div class="flex flex-col gap-3">
+          <button id="refreshPorts" class="bg-secondary text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">
+            刷新串口列表
+          </button>
+          <button id="openPort" class="bg-primary text-white px-6 py-2 rounded-md hover:bg-blue-600 transition-colors">
+            打开串口
+          </button>
+        </div>
+      </div>
+      
+      <!-- 主内容区域 -->
+      <div class="w-3/4 min-w-[560px]">
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+          <!-- 数据收发 -->
+          <div class="flex flex-col gap-6">
+            <!-- 接收区域 -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <h2 class="text-lg font-semibold text-dark">接收数据</h2>
+                <div class="flex items-center">
+                  <input type="checkbox" id="autoScroll" class="mr-2" checked>
+                  <label for="autoScroll" class="text-sm text-gray-600">自动滚动</label>
+                </div>
+              </div>
+              <div id="receiveData" class="w-full border border-gray-300 rounded-md p-3 h-80 overflow-y-auto font-mono text-sm bg-gray-50"></div>
+              <div class="flex gap-2 mt-2">
+                <button id="clearReceive" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors">
+                  清空
+                </button>
+              </div>
+            </div>
+
+            <!-- 发送区域 -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <h2 class="text-lg font-semibold text-dark">发送数据</h2>
+              </div>
+              <textarea id="sendData" class="w-full border border-gray-300 rounded-md p-3 h-48 focus:outline-none focus:ring-2 focus:ring-primary font-mono" placeholder="输入要发送的数据..."></textarea>
+              <div class="flex gap-2 mt-2">
+                <button id="sendBtn" class="bg-success text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors">
+                  发送
+                </button>
+                <button id="clearSend" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors">
+                  清空
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 状态信息 -->
+        <div id="status" class="bg-white rounded-lg shadow-lg p-4 text-sm text-gray-600">
+          状态: 未连接
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
